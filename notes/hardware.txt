@@ -1,0 +1,79 @@
+my notes on the DS hardware (the parts I needed)
+================================================
+
+two cpus
+  ARM9 (ARM946E-S, armv5, 67MHz) runs the game. has ITCM (32k fast code memory at 0) and
+  DTCM (16k fast data memory, the game moves it with cp15, this game puts it at 0x027E0000).
+  ARM7 (ARM7TDMI, armv4, 33MHz) does sound, touchscreen, clock, firmware, wifi.
+  both run the same instruction set (ARM9 has a few extra: CLZ, BLX, QADD, SMULxy...)
+  so cpu.cpp is shared, there is just a global pointer "c" to the cpu that is running.
+
+memory map (ARM9)
+  00000000  ITCM 32k (mirrored up to 01FFFFFF)
+  02000000  main ram 4MB (shared with ARM7)
+  03000000  shared wram 32k - WRAMCNT (0x04000247) decides who gets it, this game gives all to ARM7
+  04000000  io registers
+  05000000  palettes (bg A, obj A, bg B, obj B, 512 bytes each)
+  06000000  vram, 4 windows: bg A 06000000, bg B 06200000, obj A 06400000, obj B 06600000
+  06800000  "LCDC" = all banks in a row, how the cpu writes to banks not mapped anywhere else
+  07000000  OAM (sprites) A then B
+  FFFF0000  bios
+
+memory map (ARM7)
+  00000000  bios 16k
+  02000000  main ram
+  03000000  shared wram (if WRAMCNT gives it), 03800000 own 64k wram
+  04000000  io
+  06000000  vram banks C/D if they are mapped to the ARM7
+
+vram banks
+  9 banks A-I (128k x4, 64k, 16k x2, 32k, 16k). each has a control byte at 0x04000240+
+  (bit 7 enable, bits 0-2 what it is used for, bits 3-4 offset). same bank can be bg, sprites,
+  3d textures, texture palettes, extended palettes... I keep a table of 16k pages for every use
+  and rebuild it whenever one of those bytes is written (remapVram in memory.cpp).
+
+interrupts
+  IME (0x208) master enable, IE (0x210) which ones, IF (0x214) which happened, write 1 to clear.
+  bits: 0 vblank, 1 hblank, 2 vcount, 3-6 timers, 8-11 dma, 16 ipc sync, 17/18 ipc fifo,
+  19 cart transfer done, 21 3d geometry fifo, 23 spi (arm7)
+  the real bios irq handler saves regs and jumps to the address the game stored at the end of
+  DTCM (arm9) or at 0x0380FFFC (arm7). I wrote that handler by hand in makeBios() (main.cpp).
+
+ipc between the cpus
+  IPCSYNC (0x180): 4 bits each way + "poke the other cpu" irq.
+  IPC FIFO (0x184 control, 0x188 send, 0x04100000 receive): 16 words each way.
+  nintendos sdk sends messages as: low 5 bits = channel ("tag"), rest = data.
+  tags I figured out from the logs: 4 = firmware/nvram, 5 = clock. (I think 6 is touchscreen
+  and 7 is sound but didnt check)
+
+cartridge
+  write 8 command bytes to 0x040001A8, then ROMCTRL (0x040001A4) with bit 31 = go.
+  command B7 = read 512 bytes from an address. the data comes out of 0x04100010 one word at
+  a time (bit 23 of ROMCTRL = word ready). when done bit 31 clears and irq 19 fires.
+  the save chip is on the same slot (AUXSPICNT 0x1A0 / AUXSPIDATA 0x1A2), its a spi flash chip.
+
+direct boot (main.cpp)
+  normally the bios + firmware check the cartridge, decrypt the start of the game and copy
+  everything to ram. we skip that: copy the arm9 and arm7 binaries to where the header says,
+  copy the header to 0x027FFE00, put the chip id and user settings where the firmware would,
+  set up stack pointers and jump to the entry points. the rom has to be a "decrypted" dump.
+
+timing
+  263 scanlines per frame, 192 visible. 2130 cycles per line at 33MHz (hblank starts at 1536).
+  I just run 1 ARM9 instruction per 33MHz cycle and 1 ARM7 instruction per 2, in slices of 16
+  cycles so the cpus can talk to each other. not accurate at all but the game doesnt care.
+
+2D
+  each engine: 4 backgrounds + 128 sprites, drawn one scanline at a time.
+  find the top 2 visible layers per pixel (priority, then bg number, sprites win ties),
+  then apply blending (alpha / brighten / darken) and the window masks, then master brightness.
+  POWCNT1 bit 15 says which engine is on the top screen (this game puts engine B on top!).
+
+3D
+  the game writes commands (matrix stuff, vertices, colors, texture coords) to 0x04000400+.
+  vertices are multiplied by the position matrix and projection matrix -> clip space,
+  polygons get clipped against the 6 planes, divided by w, mapped to the viewport.
+  SWAP_BUFFERS (0x50) = frame done -> I rasterize everything then, show it at vblank.
+  numbers are fixed point 20.12 in the geometry part, I switch to float for drawing.
+  7 texture formats, the weird one is the 4x4 compressed one (2 bits per pixel + a palette
+  index table in another vram bank).

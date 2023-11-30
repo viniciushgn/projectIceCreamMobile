@@ -1,0 +1,40 @@
+bugs I had to fix to get animal crossing running (in order)
+============================================================
+
+1. white screen, both cpus stuck in loops with interrupts off.
+   arm9 was walking a linked list (the os thread queue) that pointed to itself.
+   cause: LDM/STM with the ^ bit (user mode registers) wasnt done, the os uses that
+   when switching threads so the saved registers were garbage.
+   also added the armv5 dsp instructions (SMULxy, SMLAxy, QADD...) which I had skipped.
+
+2. arm9 waiting forever for a flag, both cpus sending ~260 ipc messages per frame.
+   logged the fifo (NDSFIFO=1). messages were tag 4 = firmware. the game was doing
+   "write enable" then reading the flash status register to check the write-enable bit,
+   and my fake firmware chip always said 0, so it retried forever.
+   fix: the firmware and the save chip are both spi flash, made one flashXfer() for both
+   that supports write enable/status/page write/erase.
+
+3. the clock chip (rtc) was answering the wrong registers.
+   the command byte is "0110 RRR R/W" sent MSB first, but the data bits are LSB first.
+   I collect bits LSB first so the command byte has to be bit-reversed.
+
+4. picture! but the title logo appeared with a weird diagonal dotted pattern that took
+   40 seconds to finish. thought it was slow cartridge loading for a long time (it wasnt,
+   that was just the music being streamed). made a profiler (NDSPROF=1) and a write watch.
+   real cause: the 3D "geometry fifo less than half full" interrupt. the game waits for it
+   before sending more 3D commands. my fifo is always empty so the interrupt should fire
+   right away, but I only raised it once per frame -> the game lost a frame every time.
+   fix: fire it every scanline (and when GXSTAT is written) while it is enabled.
+
+5. "touch to start" didnt seem to work - turned out it did, the clock is real time so every
+   run was different and I was comparing different frames. added NDSFAKETIME.
+
+other things worth knowing
+  - read the GBATEK tables really carefully, I had the windows x1/x2 and VRAMCNT_H/I offsets
+    wrong at first (0x247 is WRAMCNT, so banks H and I are at 0x248 and 0x249)
+  - when a cpu is stuck, dump ram (NDSDEBUG=1) and disassemble around the pc with objdump.
+    it is almost always waiting for some flag that an interrupt or the other cpu should set.
+  - when the arm9 sits in an IntrWait / halt it is fine, when it spins in a 3-instruction loop
+    look at what address it reads and then find who writes it.
+  - the games system library (nintendo sdk) does a lot of handshakes with the arm7 at boot.
+    if anything the arm7 should answer is missing, the arm9 just waits forever.
