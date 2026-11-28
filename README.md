@@ -5,7 +5,7 @@ Old attempt at making an NDS emulator. It's not competitive with DraStic, but it
 ## Credits & References
 
 ### Hardware Documentation
-CRAZY HUGE credit to **[GBATEK](https://problemkaputt.de/gbatek.htm)** by Martin Korth—every register, memory address, and bit in this emulator comes from here.
+CRAZY HUGE credit to **[GBATEK](https://problemkaputt.de/gbatek.htm)** by Martin Korth, every register, memory address, and bit in this emulator comes from here.
 
 **Sections I used the most:**
 * **DS Memory Map & DS Memory Control:** `VRAMCNT`, `WRAMCNT`, `EXMEMCNT`
