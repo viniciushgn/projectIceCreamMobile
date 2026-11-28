@@ -2,7 +2,8 @@
 
 Old attempt at making an NDS emulator, its not competitive with DraStic but it does boot animal crossing
 
-GBATEK by Martin Korth - https://problemkaputt.de/gbatek.htm
+CRAZY HUGE credit to GBATEK by Martin Korth - https://problemkaputt.de/gbatek.htm
+
 every register, memory address and bit in this emulator comes from here.
   sections I used the most:
     "DS Memory Map", "DS Memory Control" (VRAMCNT, WRAMCNT, EXMEMCNT)
