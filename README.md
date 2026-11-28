@@ -1,7 +1,7 @@
 # projectIceCreamMobile
 
 Old attempt at making an NDS emulator, its not competitive with DraStic but it does boot animal crossing
-
+![image-url](https://raw.githubusercontent.com/viniciushgn/projectIceCreamMobile/refs/heads/main/Captura%20de%20tela%202026-11-28%20122459.png)
 CRAZY HUGE credit to GBATEK by Martin Korth - https://problemkaputt.de/gbatek.htm
 
 every register, memory address and bit in this emulator comes from here.
