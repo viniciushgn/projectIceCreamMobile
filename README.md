@@ -44,7 +44,7 @@ arm-none-eabi-objdump (from devkitPro or msys2) to disassemble memory dumps
 devkitPro / libnds if you want to write your own test programs
 armwrestler test rom - tests if your cpu instructions are right
 
-helpful souls post here !!!
+##helpful souls post here !!!
 
 r/EmuDev and its discord
 
