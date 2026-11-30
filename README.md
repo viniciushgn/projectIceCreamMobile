@@ -4,7 +4,9 @@ A Nintendo DS emulator written from scratch in C-style C++ with SDL2, in about 2
 *Animal Crossing: Wild World* through the intro, the title screen, the taxi ride and the name entry
 keyboard.
 
-![Animal Crossing: Wild World running in projectIceCream](screenshot.png)
+<p align="center">
+  <img src="Captura%20de%20tela%202026-11-28%20122459.png" width="520" alt="Animal Crossing: Wild World running in projectIceCream">
+</p>
 
 The project started in 2023 as a way to understand the DS hardware end to end: two CPUs, shared memory
 buses, two 2D engines and a fixed-function 3D pipeline. It is not meant to compete with mature
