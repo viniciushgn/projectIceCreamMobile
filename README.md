@@ -1,17 +1,15 @@
 # projectIceCream
 
-A Nintendo DS emulator written from scratch in C-style C++ with SDL2, in about 2,800 lines. It boots
-*Animal Crossing: Wild World* through the intro, the title screen, the taxi ride and the name entry
-keyboard.
+A Nintendo DS emulator (educational!) written from scratch in C-style C++, the final result of a lifelong curiosity about this piece of software (I still remember seeing an image of it on a magazine and thinking you'd play two games at the same time with it). Runs on SDL2. It boots
+*Animal Crossing: Wild World*, one of the games of all time. 
 
 <p align="center">
   <img src="Captura%20de%20tela%202026-11-28%20122459.png" width="520" alt="Animal Crossing: Wild World running in projectIceCream">
 </p>
 
-The project started in 2023 as a way to understand the DS hardware end to end: two CPUs, shared memory
-buses, two 2D engines and a fixed-function 3D pipeline. It is not meant to compete with mature
-emulators such as melonDS or DraStic.
-
+The project ended in 2023. Two CPUs, shared memory
+buses, two 2D engines and a fixed-function 3D pipeline. It is not meant to compete with proper emulators like melonDS or DraStic.
+Ask me (email me) anything you're curious about!
 ## What is implemented
 
 - **CPU.** One ARM and Thumb interpreter that runs both the ARM9 (ARMv5TE) and the ARM7 (ARMv4T),
@@ -28,7 +26,7 @@ emulators such as melonDS or DraStic.
 - **Boot.** Direct boot: the emulator does what the BIOS and firmware would do and jumps straight into
   the game, with a generated firmware image.
 
-### Not implemented yet
+### Not implemented (yet?)
 
 - Sound, Wi-Fi, microphone.
 - 3D: fog, edge marking, anti-aliasing, shadow polygons, translucent polygon sorting.
@@ -58,7 +56,7 @@ ndsemu game.nds              # an unzipped .nds file
 ndsemu game.nds --dump N     # also write RAM and I/O dumps at frame N, for debugging
 ```
 
-No games, BIOS or firmware files are included. Use dumps of games you own.
+No games, BIOS or firmware files are included, you criminal! Use dumps of games you own.
 
 ### Controls
 
@@ -89,7 +87,7 @@ No games, BIOS or firmware files are included. Use dumps of games you own.
 ## References
 
 Almost every register, address and bit in this emulator comes from
-[GBATEK](https://problemkaputt.de/gbatek.htm) by Martin Korth, in particular the sections on the DS
+[GBATEK](https://problemkaputt.de/gbatek.htm) by Martin Korth, not enough credit can be given. In particular the sections on the DS
 memory map and memory control, interrupts, timers, DMA, IPC, 2D and 3D video, cartridges, SPI, the RTC,
 firmware user settings, BIOS functions and the ARM CPU reference. Other sources:
 
