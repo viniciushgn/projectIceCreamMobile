@@ -102,4 +102,4 @@ firmware user settings, BIOS functions and the ARM CPU reference. Other sources:
 - Tools: `arm-none-eabi-objdump` (devkitPro or MSYS2) for disassembling memory dumps, devkitPro/libnds
   for test programs, and the armwrestler test ROM for checking CPU instructions.
 
-Thanks to the r/EmuDev community and its Discord.
+Thanks to the r/EmuDev community and their Discord server!
