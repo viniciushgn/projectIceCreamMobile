@@ -1,9 +1,7 @@
 my nds emulator
 ===============
 
-a small nintendo ds emulator in C-style C++ with SDL2. ~2800 lines.
-goal was to get animal crossing wild world running, and it does: intro, title screen,
-"touch to start", the taxi ride and the name keyboard all work.
+a small nintendo ds emulator in C-style C++ with SDL2
 
 files:
   nds.h       shared types, the Cpu struct, function list
