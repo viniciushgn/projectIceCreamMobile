@@ -1,6 +1,6 @@
 # projectIceCream
 
-A Nintendo DS emulator (educational!) written from scratch in C-style C++, the final result of a lifelong curiosity about this piece of software (I still remember seeing an image of it on a magazine and thinking you'd play two games at the same time with it). Runs on SDL2. It boots
+A Nintendo DS emulator (educational!) written from scratch in C-style C++, the final result of a lifelong curiosity about this piece of hardware (I still remember seeing an image of it on a magazine and thinking you'd play two games at the same time with it). Runs on SDL2. It boots
 *Animal Crossing: Wild World*, one of the games of all time. 
 
 <p align="center">
